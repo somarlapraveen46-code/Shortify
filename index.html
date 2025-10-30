@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shortify - YouTube Long to Shorts Converter</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #ff0000;
+            --primary-dark: #cc0000;
+            --secondary: #282828;
+            --light: #ffffff;
+            --gray: #f0f0f0;
+            --dark-gray: #333333;
+            --border: #e0e0e0;
+            --success: #4caf50;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo i {
+            color: var(--primary);
+            font-size: 28px;
+        }
+        
+        .logo h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(to right, #ff0000, #ff6a00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .theme-toggle {
+            background: var(--secondary);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--light);
+            font-size: 16px;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: var(--secondary);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+        
+        .card-title {
+            font-size: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-title i {
+            color: var(--primary);
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #1a1a1a;
+            color: var(--light);
+            font-size: 16px;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .video-preview {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            height: 300px;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .video-placeholder {
+            text-align: center;
+            color: #aaa;
+        }
+        
+        .video-placeholder i {
+            font-size: 60px;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        
+        .preview-info {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+        
+        .preview-info p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        
+        .segment-selector {
+            margin-top: 20px;
+        }
+        
+        .time-inputs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .time-input {
+            flex: 1;
+        }
+        
+        .timeline {
+            height: 60px;
+            background: #1a1a1a;
+            border-radius: 8px;
+            position: relative;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .timeline-progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: linear-gradient(to right, #ff0000, #ff6a00);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .timeline-handle {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 4px;
+            cursor: pointer;
+            z-index: 10;
+        }
+        
+        .timeline-handle.start {
+            left: 10%;
+        }
+        
+        .timeline-handle.end {
+            left: 40%;
+        }
+        
+        .btn {
+            padding: 14px 24px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: var(--light);
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .shorts-preview {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .short-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            gap: 20px;
+        }
+        
+        .short-thumbnail {
+            width: 120px;
+            height: 214px;
+            background: linear-gradient(45deg, #ff0000, #ff6a00);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .short-info {
+            flex: 1;
+        }
+        
+        .short-title {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .short-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: #aaa;
+        }
+        
+        .short-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .export-section {
+            margin-top: 30px;
+            text-align: center;
+        }
+        
+        .export-btn {
+            background: var(--success);
+            color: white;
+            padding: 16px 40px;
+            font-size: 18px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .export-btn:hover {
+            background: #3d8b40;
+            transform: translateY(-2px);
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+        
+        .feature-card {
+            background: var(--secondary);
+            padding: 25px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+        
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            background: rgba(255, 0, 0, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 28px;
+            color: var(--primary);
+        }
+        
+        .feature-title {
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 40px;
+            color: #aaa;
+            font-size: 14px;
+            border-top: 1px solid var(--border);
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 0, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fab fa-youtube"></i>
+                <h1>Shortify</h1>
+            </div>
+            <button class="theme-toggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </header>
+        
+        <div class="main-content">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-video"></i> Source Video</h2>
+                <div class="input-group">
+                    <label for="youtube-url">YouTube URL</label>
+                    <input type="text" id="youtube-url" placeholder="https://www.youtube.com/watch?v=...">
+                </div>
+                <div class="input-group">
+                    <label for="video-duration">Video Duration</label>
+                    <input type="text" id="video-duration" value="12:34:21" readonly>
+                </div>
+                <div class="video-preview">
+                    <div class="video-placeholder">
+                        <i class="fas fa-play-circle"></i>
+                        <p>Video Preview</p>
+                        <p>Enter a YouTube URL to preview</p>
+                    </div>
+                </div>
+                <div class="preview-info">
+                    <p><strong>Title:</strong> How to Create Engaging Content for Social Media</p>
+                    <p><strong>Channel:</strong> Creator Academy</p>
+                    <p><strong>Views:</strong> 1.2M</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-scissors"></i> Create Shorts</h2>
+                <div class="input-group">
+                    <label for="shorts-count">Number of Shorts to Create</label>
+                    <select id="shorts-count">
+                        <option>1</option>
+                        <option selected>3</option>
+                        <option>5</option>
+                        <option>10</option>
+                    </select>
+                </div>
+                
+                <div class="segment-selector">
+                    <label>Select Segment (00:45 - 01:30)</label>
+                    <div class="time-inputs">
+                        <div class="time-input">
+                            <input type="text" value="00:45" placeholder="Start time">
+                        </div>
+                        <div class="time-input">
+                            <input type="text" value="01:30" placeholder="End time">
+                        </div>
+                    </div>
+                    
+                    <div class="timeline">
+                        <div class="timeline-progress" style="width: 30%"></div>
+                        <div class="timeline-handle start"></div>
+                        <div class="timeline-handle end"></div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary pulse">
+                    <i class="fas fa-magic"></i> Generate Shorts
+                </button>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2 class="card-title"><i class="fas fa-mobile-alt"></i> Preview Shorts</h2>
+            <div class="shorts-preview">
+                <div class="short-card">
+                    <div class="short-thumbnail">SHORT 1</div>
+                    <div class="short-info">
+                        <h3 class="short-title">Tip 1: Hook Viewers in First 3 Seconds</h3>
+                        <div class="short-meta">
+                            <span><i class="fas fa-clock"></i> 0:45-1:30</span>
+                            <span><i class="fas fa-hashtag"></i> #contentcreation</span>
+                        </div>
+                        <div class="short-actions">
+                            <button class="btn btn-outline"><i class="fas fa-edit"></i> Edit</button>
+                            <button class="btn btn-outline"><i class="fas fa-trash"></i> Remove</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="short-card">
+                    <div class="short-thumbnail">SHORT 2</div>
+                    <div class="short-info">
+                        <h3 class="short-title">Tip 2: Use Trending Audio for More Reach</h3>
+                        <div class="short-meta">
+                            <span><i class="fas fa-clock"></i> 2:15-3:00</span>
+                            <span><i class="fas fa-hashtag"></i> #youtubetips</span>
+                        </div>
+                        <div class="short-actions">
+                            <button class="btn btn-outline"><i class="fas fa-edit"></i> Edit</button>
+                            <button class="btn btn-outline"><i class="fas fa-trash"></i> Remove</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="short-card">
+                    <div class="short-thumbnail">SHORT 3</div>
+                    <div class="short-info">
+                        <h3 class="short-title">Tip 3: Add Captions for Silent Viewers</h3>
+                        <div class="short-meta">
+                            <span><i class="fas fa-clock"></i> 4:20-5:05</span>
+                            <span><i class="fas fa-hashtag"></i> #shorts</span>
+                        </div>
+                        <div class="short-actions">
+                            <button class="btn btn-outline"><i class="fas fa-edit"></i> Edit</button>
+                            <button class="btn btn-outline"><i class="fas fa-trash"></i> Remove</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="export-section">
+                <h3>Ready to export your Shorts?</h3>
+                <button class="btn export-btn">
+                    <i class="fas fa-download"></i> Download All Shorts
+                </button>
+            </div>
+        </div>
+        
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <h3 class="feature-title">AI-Powered</h3>
+                <p>Our AI identifies the most engaging segments from your long videos</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h3 class="feature-title">Vertical Format</h3>
+                <p>Automatically converts to the perfect 9:16 vertical ratio for Shorts</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-magic"></i>
+                </div>
+                <h3 class="feature-title">Auto Captions</h3>
+                <p>Adds captions with perfect timing for maximum engagement</p>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Shortify - Convert YouTube Long Videos to Shorts in Seconds</p>
+            <p>© 2025 Shortify. This is a demo interface. Actual implementation would require YouTube API integration.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Simulate timeline handle dragging
+        document.addEventListener('DOMContentLoaded', function() {
+            const startHandle = document.querySelector('.timeline-handle.start');
+            const endHandle = document.querySelector('.timeline-handle.end');
+            const timeline = document.querySelector('.timeline');
+            const progress = document.querySelector('.timeline-progress');
+            
+            let isDragging = false;
+            let currentHandle = null;
+            
+            [startHandle, endHandle].forEach(handle => {
+                handle.addEventListener('mousedown', (e) => {
+                    isDragging = true;
+                    currentHandle = handle;
+                    e.preventDefault();
+                });
+            });
+            
+            document.addEventListener('mousemove', (e) => {
+                if (!isDragging || !currentHandle) return;
+                
+                const timelineRect = timeline.getBoundingClientRect();
+                const position = ((e.clientX - timelineRect.left) / timelineRect.width) * 100;
+                
+                // Constrain position between 0% and 100%
+                const constrainedPos = Math.max(0, Math.min(100, position));
+                
+                if (currentHandle === startHandle) {
+                    // Ensure start doesn't go beyond end
+                    const endPos = parseFloat(endHandle.style.left || '40%');
+                    if (constrainedPos <= endPos - 5) {
+                        currentHandle.style.left = `${constrainedPos}%`;
+                        progress.style.left = `${constrainedPos}%`;
+                        progress.style.width = `${endPos - constrainedPos}%`;
+                    }
+                } else if (currentHandle === endHandle) {
+                    // Ensure end doesn't go before start
+                    const startPos = parseFloat(startHandle.style.left || '10%');
+                    if (constrainedPos >= startPos + 5) {
+                        currentHandle.style.left = `${constrainedPos}%`;
+                        progress.style.width = `${constrainedPos - startPos}%`;
+                    }
+                }
+            });
+            
+            document.addEventListener('mouseup', () => {
+                isDragging = false;
+                currentHandle = null;
+            });
+            
+            // Generate Shorts button animation
+            const generateBtn = document.querySelector('.btn-primary');
+            generateBtn.addEventListener('click', function() {
+                this.classList.remove('pulse');
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+                
+                setTimeout(() => {
+                    this.innerHTML = '<i class="fas fa-check"></i> Shorts Generated!';
+                    this.style.background = '#4caf50';
+                    
+                    setTimeout(() => {
+                        this.innerHTML = '<i class="fas fa-magic"></i> Generate Shorts';
+                        this.style.background = '';
+                        this.classList.add('pulse');
+                    }, 2000);
+                }, 1500);
+            });
+            
+            // Export button
+            const exportBtn = document.querySelector('.export-btn');
+            exportBtn.addEventListener('click', function() {
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Preparing Download...';
+                
+                setTimeout(() => {
+                    this.innerHTML = '<i class="fas fa-check"></i> Download Complete!';
+                    this.style.background = '#4caf50';
+                    
+                    setTimeout(() => {
+                        this.innerHTML = '<i class="fas fa-download"></i> Download All Shorts';
+                        this.style.background = '';
+                    }, 2000);
+                }, 1500);
+            });
+        });
+    </script>
+</body>
+</html>
